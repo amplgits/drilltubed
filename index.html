@@ -644,13 +644,16 @@ function cardMat(mat) {
   const st = mat === 'OB' ? M.siteOB : M.siteCOAL, pt = mat === 'OB' ? M.ownOB : M.ownCOAL, d = st - pt;
   const head = !M.hasSite ? 'No site report in this range.' : hasPhys ? `${mat}: site reported ${fmt(st)} holes, AMPL counted ${fmt(pt)} — ${d === 0 ? 'both equal' : d > 0 ? 'site higher by ' + fmt(d) : 'physical higher by ' + fmt(-d)}.` : `${mat}: site reported ${fmt(st)} holes; the physical report has no ${mat} holes in this range.`;
   const series = [SITE_S(sv, 'Site-reported ' + mat)];  if (hasPhys) series.push(PHYS_S(ov, 'Physical ' + mat));
+  // days where the site reported holes of this material but none were counted physically
+  const zeroPhys = i => hasPhys && ps[i].hasSite && ps[i].hasOwn && sv[i] > 0 && ov[i] === 0;
+  const zeroBands = hasPhys ? nilRuns(ps.map((p, i) => ({z: zeroPhys(i)})), p => p.z).map(r => ({from: r[0], to: r[1], text: 'Physical 0', flag: true})) : [];
   return {
     id: 'mt' + mat, title: `${mat} holes · site vs physical`, headline: head,
     info: `Holes of one material only: the site's ${mat} column against AMPL's ${mat} rows. The overall comparison adds OB and COAL together, which can hide opposite differences.`,
-    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), drill: 'cmp', dates: ps.map(p => p.first), series, mode: hasPhys ? 'compare' : 'plain', bands: [], pins: [], key: hasPhys,
-    note: hasPhys ? '' : `No ${mat} holes in the physical report`, empty: 'No data for this range', unit: 'holes',
+    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), drill: 'cmp', dates: ps.map(p => p.first), series, mode: hasPhys ? 'compare' : 'plain', bands: zeroBands, pins: [], key: hasPhys,
+    note: hasPhys ? (zeroBands.length ? 'No holes were observed physically but site reported holes on certain days' : '') : (st === 0 ? 'No holes were observed physically or reported by the site' : mat === 'COAL' ? 'No holes were observed physically at coal faces but site reported number of holes' : 'No holes were observed physically but site reported holes on certain days'), empty: 'No data for this range', unit: 'holes',
     table: {click: true, sum: [1, 2], cols: ['Date', 'Site ' + mat, 'Physical ' + mat], rows: ps.map((p, i) => [p.long, sv[i], hasPhys ? ov[i] : null])},
-    tip: i => { const p = ps[i]; let t = tipHead(p) + `<div><span class="dot" style="background:${ORANGE}"></span>Site ${mat}: <b>${p.site == null ? 'not reported' : fmt(sv[i])}</b></div>`; if (hasPhys) t += `<div><span class="dot" style="background:${BLUE}"></span>Physical ${mat}: <b>${p.own == null ? 'not reported' : fmt(ov[i])}</b></div>`; else t += `<div class="ts">No ${mat} holes in the physical report.</div>`; return t + HINT; }
+    tip: i => { const p = ps[i]; let t = tipHead(p) + `<div><span class="dot" style="background:${ORANGE}"></span>Site ${mat}: <b>${p.site == null ? 'not reported' : fmt(sv[i])}</b></div>`; if (hasPhys) { t += `<div><span class="dot" style="background:${BLUE}"></span>Physical ${mat}: <b>${p.own == null ? 'not reported' : fmt(ov[i])}</b></div>`; if (zeroPhys(i)) t += '<div class="tr">⚑ No holes were observed physically</div>'; } else t += `<div class="ts">No ${mat} holes in the physical report.</div>`; return t + HINT; }
   };
 }
 const CARDS = {
@@ -675,7 +678,9 @@ function lineOption(c, W, H, opts) {
   const fs = mobile ? 10 : 11.5, dec = c.dec || 0;
   const nf = v => dec ? f1(v) : fmt(v);
   const hasData = c.series.some(s => s.values.some(v => v != null));
-  const top = (c.key || c.zero || c.note) ? 34 : 30, bottom = S.view === 'week' ? 44 : 28;
+  const gl = mobile ? 40 : 54, noteFs = mobile ? 10.5 : 12, noteW = Math.max(120, W - gl - 14);
+  const noteLines = c.note && hasData ? Math.max(1, Math.ceil(c.note.length * noteFs * .54 / noteW)) : 1;
+  const noteLH = noteFs + 4, top = c.key ? (c.note && hasData ? 36 + noteLines * noteLH : 34) : (c.zero ? 34 : c.note ? 34 + (noteLines - 1) * noteLH : 30), bottom = S.view === 'week' ? 44 : 28;
   const yMaxEst = Math.max(1, ...[].concat(...c.series.map(s => s.values.filter(v => v != null)))) * 1.22;
   const series = [], isCompare = c.mode === 'compare', isDiff = c.mode === 'diff';
   const lastIdx = v => { for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return i; return -1; };
@@ -698,7 +703,8 @@ function lineOption(c, W, H, opts) {
         const a = api.coord([api.value(0), 0]), b = api.coord([api.value(1), 0]), bw = api.size([1, 0])[0], cs = params.coordSys;
         const x = a[0] - bw / 2 + 1, w = b[0] - a[0] + bw - 2, txt = c.bands[params.dataIndex].text;
         const kids = [{type: 'rect', shape: {x, y: cs.y, width: w, height: cs.height}, style: {fill: t.dark ? 'rgba(255,194,26,.10)' : 'rgba(255,194,26,.17)', stroke: 'rgba(255,160,20,.45)', lineDash: [4, 4], lineWidth: 1}}];
-        if (w >= 110) kids.push({type: 'text', style: {text: txt, x: x + w / 2, y: cs.y + 8, textAlign: 'center', textVerticalAlign: 'top', fill: t.muted, fontSize: 11, fontWeight: 700, width: w - 10, overflow: 'truncate'}});
+        if (c.bands[params.dataIndex].flag) { if (w >= 56) kids.push({type: 'text', style: {text: '⚑ ' + txt, x: x + w / 2, y: cs.y + 7, textAlign: 'center', textVerticalAlign: 'top', fill: t.dark ? '#FFC21A' : '#B45309', fontSize: 11, fontWeight: 800}}); }
+        else if (w >= 110) kids.push({type: 'text', style: {text: txt, x: x + w / 2, y: cs.y + 8, textAlign: 'center', textVerticalAlign: 'top', fill: t.muted, fontSize: 11, fontWeight: 700, width: w - 10, overflow: 'truncate'}});
         else kids.push({type: 'text', x: x + w / 2, y: cs.y + cs.height / 2, rotation: Math.PI / 2 * -1, style: {text: w >= 22 ? txt : '', x: 0, y: 0, textAlign: 'center', textVerticalAlign: 'middle', fill: t.muted, fontSize: 10.5, fontWeight: 700, width: Math.max(40, cs.height - 16), overflow: 'truncate'}});
         return {type: 'group', children: kids};
       }
@@ -757,7 +763,6 @@ function lineOption(c, W, H, opts) {
   series.push(...extra.filter(e => e.name.startsWith('_bridge')), ...mains, ...extra.filter(e => e.name.startsWith('_g')));
 
   const graphic = [];
-  const gl = mobile ? 40 : 54;
   if (c.key && hasData && c.series.length === 2) {
     graphic.push({type: 'group', left: gl, top: 2, silent: true, children: [
       {type: 'rect', shape: {x: 0, y: 4, width: 11, height: 11, r: 3}, style: {fill: ORANGE}},
@@ -769,7 +774,7 @@ function lineOption(c, W, H, opts) {
     graphic.push({type: 'text', left: gl, top: 4, silent: true, style: {text: '▲ Site', fill: t.dark ? '#FFA64D' : '#D45A00', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
     graphic.push({type: 'text', left: gl, top: H - bottom - 30, silent: true, style: {text: '▼ Physical', fill: t.dark ? '#7CC4FF' : '#0F4C9A', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
   }
-  if (c.note && hasData) graphic.push({type: 'text', left: gl, top: 4, silent: true, style: {text: c.note, fill: t.muted, font: `italic 700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
+  if (c.note && hasData) graphic.push({type: 'text', left: gl, top: c.key ? 22 : 4, silent: true, style: {text: c.note, width: noteW, overflow: 'break', lineHeight: noteLH, fill: t.muted, font: `italic 700 ${noteFs}px Calibri,Carlito,sans-serif`}});
   if (!hasData) graphic.push({type: 'text', left: 'center', top: 'middle', silent: true, style: {text: c.empty || 'No data', fill: t.muted, font: '800 15px Calibri,Carlito,sans-serif'}});
 
   let allV = [].concat(...c.series.map(s => s.values.filter(v => v != null)));

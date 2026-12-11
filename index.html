@@ -359,6 +359,15 @@ table.dt tr.clk:hover td{background:rgba(255,194,26,.30)}
 @media (max-width:767px){.modal.brk{padding:14px 12px}.bkchart{height:min(44vh,340px)}}
 @media (max-width:767px){.bk .rep{grid-template-columns:repeat(2,1fr);gap:8px}.bk .rep div{padding:8px 10px;font-size:12px}.bk .rep b{font-size:19px}.bk .eyebrow{letter-spacing:.14em;font-size:10.5px}.bkt h2{font-size:20px}.bk #bkSub{font-size:12.5px}}
 
+.dp{position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:40px;min-width:136px;padding:0 12px;border-radius:12px;border:1px solid var(--card-b);background:var(--card);color:var(--head);font-weight:800;font-size:14px;letter-spacing:.02em;box-shadow:var(--shadow-s),inset 0 1px 0 var(--hi);cursor:pointer;font-variant-numeric:tabular-nums;transition:transform .2s}
+.dp:hover{transform:translateY(-2px)}.dp:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.dp .i{color:var(--royal);width:1.2em;height:1.2em}[data-theme=dark] .dp .i{color:var(--sky)}
+.dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.dp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (max-width:767px){.dock .range .dp{flex:1 1 0;min-width:0;font-size:13px;padding:0 10px}}
+.bk .rep.r3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:767px){.bk .rep.r3{grid-template-columns:repeat(3,1fr);gap:6px}.bk .rep.r3 div{padding:8px 8px;font-size:11.5px}.bk .rep.r3 b{font-size:17px}}
+
 </style>
 </head>
 <body data-bg="aurora">
@@ -411,6 +420,7 @@ const D = {
   diff(a, b) { return Math.round((D.parse(b) - D.parse(a)) / 864e5); },
   dow(s) { return (new Date(D.parse(s)).getUTCDay() + 6) % 7; },
   short(s) { const p = s.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; },
+  dmy(s) { return s ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : '–'; },
   long(s) { const p = s.split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; },
   ym(s) { return s.substring(0, 7); },
   mlabel(s) { const p = s.split('-'); return MON[+p[1] - 1] + '-' + p[0].slice(2); },
@@ -433,7 +443,7 @@ const IC = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   dl: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>', bg: '<path d="M3 19l6-9 4 5 3-4 5 8z"/><circle cx="17" cy="6" r="2"/>', inst: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>', drill: '<path d="M12 2v10M9 5l3-3 3 3M7 22h10M12 12l-4 10M12 12l4 10"/>', scale: '<path d="M12 3v18M5 21h14M5 8l-3 7a4 4 0 006 0zM19 8l-3 7a4 4 0 006 0zM5 8h14"/>',
-  file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5"/>'
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5"/>'
 };
 const ic = (n, c) => `<svg class="i ${c || ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
@@ -550,6 +560,7 @@ const TC = () => {
   const dark = document.documentElement.dataset.theme === 'dark';
   return {dark, ink: dark ? '#E6EEF8' : '#1B2B48', muted: dark ? '#9FB3D1' : '#5B6B85', grid: dark ? 'rgba(159,179,209,.16)' : 'rgba(11,42,91,.10)', bg: dark ? '#0E1D3F' : '#FFFFFF', tipbg: dark ? 'rgba(14,29,63,.96)' : 'rgba(255,255,255,.97)', core: dark ? '#050B1E' : '#0B1B3A'};
 };
+const coreOf = (c, t) => c === ORANGE ? (t.dark ? '#B04200' : '#D44F00') : t.core;
 const symUri = (c, core) => 'image://data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="${c}"/><circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><circle cx="20" cy="21" r="11" fill="${core}"/><ellipse cx="16" cy="15.5" rx="4.2" ry="2.4" fill="#fff" opacity=".75" transform="rotate(-30 16 15.5)"/></svg>`);
 
 /* period labels */
@@ -595,6 +606,7 @@ function cardHoles(mat) {
 /* Site vs own */
 const SITE_S = (v, nm) => ({name: nm || 'Site-reported', short: 'Site\nreported', color: ORANGE, values: v, role: 'site'});
 const PHYS_S = (v, nm) => ({name: nm || 'Physical (own count)', short: 'Physical\n(own count)', color: BLUE, values: v, role: 'phys'});
+const HINT = '<div class="ts" style="margin-top:5px">Click to see the day breakup</div>';
 function sentenceDiff(d) { return d > 0 ? `site higher by ${fmt(d)}` : d < 0 ? `physical higher by ${fmt(-d)}` : 'both equal'; }
 function cardCompare() {
   const ps = M.periods, sv = ps.map(p => p.site), ov = ps.map(p => p.own);
@@ -603,10 +615,10 @@ function cardCompare() {
   return {
     id: 'cp', title: `Site report vs physical count`, headline: head,
     info: 'Orange line: holes the site reported (OB + COAL). Blue line: holes AMPL counted (physical report). Fill between the lines: orange where the site reported more, blue where the physical count was higher. Difference = Site − Physical; positive means the site reported more.',
-    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), series: [SITE_S(sv), PHYS_S(ov)], mode: 'compare', bands: [], pins: [], key: true,
+    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), drill: 'cmp', dates: ps.map(p => p.first), series: [SITE_S(sv), PHYS_S(ov)], mode: 'compare', bands: [], pins: [], key: true,
     empty: 'No data for this range', unit: 'holes',
-    table: {sum: [1, 2, 3], cols: ['Date', 'Site-reported', 'Physical', 'Difference'], rows: ps.map((p, i) => [p.long, sv[i], ov[i], p.diff])},
-    tip: i => { const p = ps[i]; let t = tipHead(p); t += `<div><span class="dot" style="background:${ORANGE}"></span>Site reported: <b>${p.site == null ? 'not reported' : fmt(p.site)}</b></div><div><span class="dot" style="background:${BLUE}"></span>Physical count: <b>${p.own == null ? 'not reported' : fmt(p.own)}</b></div>`; if (p.diff != null) t += `<div class="ts">Difference ${sgn(p.diff)} — ${sentenceDiff(p.diff)}</div>`; return t + remarkLine(p); }
+    table: {click: true, sum: [1, 2, 3], cols: ['Date', 'Site-reported', 'Physical', 'Difference'], rows: ps.map((p, i) => [p.long, sv[i], ov[i], p.diff])},
+    tip: i => { const p = ps[i]; let t = tipHead(p); t += `<div><span class="dot" style="background:${ORANGE}"></span>Site reported: <b>${p.site == null ? 'not reported' : fmt(p.site)}</b></div><div><span class="dot" style="background:${BLUE}"></span>Physical count: <b>${p.own == null ? 'not reported' : fmt(p.own)}</b></div>`; if (p.diff != null) t += `<div class="ts">Difference ${sgn(p.diff)} — ${sentenceDiff(p.diff)}</div>`; return t + remarkLine(p) + HINT; }
   };
 }
 function cardDiff() {
@@ -619,10 +631,10 @@ function cardDiff() {
   return {
     id: 'df', title: `Difference per ${uWord()} (site − physical)`, headline: head,
     info: 'Difference = Site-reported holes − Physical (own) holes for the same period. Above the zero line (orange) the site reported more; below it (blue) AMPL counted more. A period needs both reports to have a difference.',
-    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), series: [{name: 'Difference', short: 'Difference', color: ORANGE, values: vals, role: 'diff'}], mode: 'diff', bands: [], pins: [], zero: true,
+    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), drill: 'cmp', dates: ps.map(p => p.first), series: [{name: 'Difference', short: 'Difference', color: ORANGE, values: vals, role: 'diff'}], mode: 'diff', bands: [], pins: [], zero: true,
     empty: 'Needs both reports in this range', unit: 'holes',
-    table: {sum: [1, 2, 3], cols: ['Date', 'Difference', 'Site-reported', 'Physical'], rows: ps.map((p, i) => [p.long, vals[i], p.site, p.own])},
-    tip: i => { const p = ps[i]; if (p.diff == null) return tipHead(p) + '<div>Only one of the two reports covers this period, so there is no difference.</div>'; return tipHead(p) + `<div>Site ${fmt(p.site)} − Physical ${fmt(p.own)} = <b>${sgn(p.diff)}</b></div><div class="ts">${sentenceDiff(p.diff)}</div>`; }
+    table: {click: true, sum: [1, 2, 3], cols: ['Date', 'Difference', 'Site-reported', 'Physical'], rows: ps.map((p, i) => [p.long, vals[i], p.site, p.own])},
+    tip: i => { const p = ps[i]; if (p.diff == null) return tipHead(p) + '<div>Only one of the two reports covers this period, so there is no difference.</div>'; return tipHead(p) + `<div>Site ${fmt(p.site)} − Physical ${fmt(p.own)} = <b>${sgn(p.diff)}</b></div><div class="ts">${sentenceDiff(p.diff)}</div>` + HINT; }
   };
 }
 function cardMat(mat) {
@@ -635,10 +647,10 @@ function cardMat(mat) {
   return {
     id: 'mt' + mat, title: `${mat} holes · site vs physical`, headline: head,
     info: `Holes of one material only: the site's ${mat} column against AMPL's ${mat} rows. The overall comparison adds OB and COAL together, which can hide opposite differences.`,
-    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), series, mode: hasPhys ? 'compare' : 'plain', bands: [], pins: [], key: hasPhys,
+    labels: ps.map(p => p.ax), longs: ps.map(p => p.long), drill: 'cmp', dates: ps.map(p => p.first), series, mode: hasPhys ? 'compare' : 'plain', bands: [], pins: [], key: hasPhys,
     note: hasPhys ? '' : `No ${mat} holes in the physical report`, empty: 'No data for this range', unit: 'holes',
-    table: {sum: [1, 2], cols: ['Date', 'Site ' + mat, 'Physical ' + mat], rows: ps.map((p, i) => [p.long, sv[i], hasPhys ? ov[i] : null])},
-    tip: i => { const p = ps[i]; let t = tipHead(p) + `<div><span class="dot" style="background:${ORANGE}"></span>Site ${mat}: <b>${p.site == null ? 'not reported' : fmt(sv[i])}</b></div>`; if (hasPhys) t += `<div><span class="dot" style="background:${BLUE}"></span>Physical ${mat}: <b>${p.own == null ? 'not reported' : fmt(ov[i])}</b></div>`; else t += `<div class="ts">No ${mat} holes in the physical report.</div>`; return t; }
+    table: {click: true, sum: [1, 2], cols: ['Date', 'Site ' + mat, 'Physical ' + mat], rows: ps.map((p, i) => [p.long, sv[i], hasPhys ? ov[i] : null])},
+    tip: i => { const p = ps[i]; let t = tipHead(p) + `<div><span class="dot" style="background:${ORANGE}"></span>Site ${mat}: <b>${p.site == null ? 'not reported' : fmt(sv[i])}</b></div>`; if (hasPhys) t += `<div><span class="dot" style="background:${BLUE}"></span>Physical ${mat}: <b>${p.own == null ? 'not reported' : fmt(ov[i])}</b></div>`; else t += `<div class="ts">No ${mat} holes in the physical report.</div>`; return t + HINT; }
   };
 }
 const CARDS = {
@@ -648,8 +660,8 @@ const CARDS = {
 };
 const TITLES = {
   dh: ['Daily Holes', 'Holes drilled', 'How many holes AMPL counted each day. Click any day to see its patch-by-patch breakup.'],
-  cp: ['Comparison', 'Site report vs physical count', 'Difference = Site − Physical. Orange: site reported more. Blue: AMPL counted more.'],
-  mt: ['Material', 'OB and COAL, separately', 'The overall difference adds OB and COAL together; here they are apart.']
+  cp: ['Comparison', 'Site report vs physical count', 'Difference = Site − Physical. Orange: site reported more. Blue: AMPL counted more. Click any day to see its breakup.'],
+  mt: ['Material', 'OB and COAL separately', 'The overall difference adds OB and COAL together; here they are apart.']
 };
 
 /* ===== ECharts option ===== */
@@ -718,14 +730,14 @@ function lineOption(c, W, H, opts) {
       const show = (i % every === 0 || i === li) && !isPeak && !isLow && !hideEq && !same;
       const lab = {show, position: pos, rotate: dense ? 90 : 0, align: dense ? (pos === 'top' ? 'left' : 'right') : 'center', verticalAlign: dense ? 'middle' : undefined, distance: dense ? 6 : 9, formatter: () => nf(v)};
       const it = {value: v, label: lab};
-      if (isDiff && n <= 60) it.symbol = symUri(v >= 0 ? ORANGE : BLUE, t.core);
+      if (isDiff && n <= 60) it.symbol = symUri(v >= 0 ? ORANGE : BLUE, coreOf(v >= 0 ? ORANGE : BLUE, t));
       return it;
     });
     const hasGap = vals.some((v, i) => v == null && vals.slice(0, i).some(x => x != null) && vals.slice(i + 1).some(x => x != null));
     if (hasGap) extra.push({type: 'line', name: '_bridge' + si, data: vals, connectNulls: true, symbol: 'none', silent: true, tooltip: {show: false}, z: 2, lineStyle: {width: 2, type: [3, 5], color: col, opacity: .4}, animation: false});
     const main = {
       type: 'line', name: s.name, data, z: 5, smooth: false, connectNulls: false,
-      symbol: n > 60 ? 'none' : symUri(col, t.core), symbolSize: n > 40 ? 9 : (mobile ? 13 : 17), showSymbol: n <= 60,
+      symbol: n > 60 ? 'none' : symUri(col, coreOf(col, t)), symbolSize: n > 40 ? 9 : (mobile ? 13 : 17), showSymbol: n <= 60,
       lineStyle: {width: mobile ? 4 : 5, color: grad, cap: 'round', join: 'round', shadowColor: dark2 === '#C24A00' ? 'rgba(150,50,0,.55)' : 'rgba(8,43,99,.6)', shadowBlur: 0, shadowOffsetY: 5},
       itemStyle: {color: col},
       label: {show: true, fontSize: fs, fontWeight: 800, color: t.ink, textBorderColor: t.bg, textBorderWidth: 3, textBorderType: 'solid'},
@@ -749,13 +761,13 @@ function lineOption(c, W, H, opts) {
   if (c.key && hasData && c.series.length === 2) {
     graphic.push({type: 'group', left: gl, top: 2, silent: true, children: [
       {type: 'rect', shape: {x: 0, y: 4, width: 11, height: 11, r: 3}, style: {fill: ORANGE}},
-      {type: 'text', style: {x: 16, y: 3, text: mobile ? 'Site more' : 'Site reported more', fill: t.muted, font: `700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}},
-      {type: 'rect', shape: {x: mobile ? 76 : 126, y: 4, width: 11, height: 11, r: 3}, style: {fill: BLUE}},
-      {type: 'text', style: {x: mobile ? 92 : 142, y: 3, text: mobile ? 'Physical more' : 'Physical counted more', fill: t.muted, font: `700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}}]});
+      {type: 'text', style: {x: 16, y: 3, text: mobile ? 'Site' : 'Site reported', fill: t.muted, font: `700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}},
+      {type: 'rect', shape: {x: mobile ? 52 : 108, y: 4, width: 11, height: 11, r: 3}, style: {fill: BLUE}},
+      {type: 'text', style: {x: mobile ? 68 : 124, y: 3, text: mobile ? 'Physical' : 'Physical counted', fill: t.muted, font: `700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}}]});
   }
   if (c.zero && hasData) {
-    graphic.push({type: 'text', left: gl, top: 4, silent: true, style: {text: '▲ Site higher', fill: t.dark ? '#FFA64D' : '#D45A00', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
-    graphic.push({type: 'text', left: gl, top: H - bottom - 30, silent: true, style: {text: '▼ Physical higher', fill: t.dark ? '#7CC4FF' : '#0F4C9A', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
+    graphic.push({type: 'text', left: gl, top: 4, silent: true, style: {text: '▲ Site', fill: t.dark ? '#FFA64D' : '#D45A00', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
+    graphic.push({type: 'text', left: gl, top: H - bottom - 30, silent: true, style: {text: '▼ Physical', fill: t.dark ? '#7CC4FF' : '#0F4C9A', font: `800 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
   }
   if (c.note && hasData) graphic.push({type: 'text', left: gl, top: 4, silent: true, style: {text: c.note, fill: t.muted, font: `italic 700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}});
   if (!hasData) graphic.push({type: 'text', left: 'center', top: 'middle', silent: true, style: {text: c.empty || 'No data', fill: t.muted, font: '800 15px Calibri,Carlito,sans-serif'}});
@@ -834,10 +846,11 @@ function readHash() {
 function buildDock() {
   const dock = $('#dock');
   dock.innerHTML = `
-  <div class="grp range"><span class="lab">From</span><input class="sel" type="date" id="rFrom" aria-label="From date"><span class="lab">To</span><input class="sel" type="date" id="rTo" aria-label="To date"><button class="ibtn ghost sm" id="rAll" style="height:40px" aria-label="Show all dates">All</button></div>
+  <div class="grp range"><span class="lab">From</span><label class="dp" title="Choose the start date"><span class="dpt" id="rFromT"></span>${ic('cal')}<input type="date" id="rFrom" aria-label="From date"></label><span class="lab">To</span><label class="dp" title="Choose the end date"><span class="dpt" id="rToT"></span>${ic('cal')}<input type="date" id="rTo" aria-label="To date"></label><button class="ibtn ghost sm" id="rAll" style="height:40px" aria-label="Show all dates">All</button></div>
   <button class="ibtn ghost theme-btn theme-m" id="themeM" aria-label="Toggle light and dark">${ic('sun', 'sun')}${ic('moon', 'moon')}</button>`;
-  $('#rFrom').onchange = e => { S.from = e.target.value; S.pg = 0; softRender('stagger'); };
-  $('#rTo').onchange = e => { S.to = e.target.value; S.pg = 0; softRender('stagger'); };
+  $$('.dp input', dock).forEach(i => i.addEventListener('click', () => { try { i.showPicker && i.showPicker(); } catch (e) {} }));
+  $('#rFrom').onchange = e => { S.from = e.target.value; S.pg = 0; syncDock(); softRender('stagger'); };
+  $('#rTo').onchange = e => { S.to = e.target.value; S.pg = 0; syncDock(); softRender('stagger'); };
   $('#rAll').onclick = e => { S.from = ''; S.to = ''; S.pg = 0; syncDock(); softRender('stagger'); shock(e.clientX, e.clientY); };
   $('#themeM').onclick = e => setTheme(S.theme === 'dark' ? 'light' : 'dark', e);
   syncDock();
@@ -849,6 +862,7 @@ function syncDock() {
   const mn = all[0] || '', mx = all[all.length - 1] || '';
   const f = $('#rFrom'), t = $('#rTo'); if (!f || !t) return;
   f.min = t.min = mn; f.max = t.max = mx; f.value = S.from || mn; t.value = S.to || mx;
+  $('#rFromT').textContent = D.dmy(f.value); $('#rToT').textContent = D.dmy(t.value);
 }
 
 /* ---------- theme / background ---------- */
@@ -968,13 +982,13 @@ function tableHTML(t) {
     const v = sum(t.rows.map(r => typeof r[i] === 'number' ? r[i] : 0));
     return diffCol[i] ? `<td class="num ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${sg(v)}</td>` : `<td class="num">${fmt(v)}</td>`;
   }).join('')}</tr></tfoot>`;
-  return `<table class="dt"><thead><tr>${t.cols.map((c, i) => `<th class="${i === 0 ? 'first' : (numCol[i] ? 'num' : 'txt')}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, ri) => `<tr data-i="${ri}"${t.click ? ' class="clk" title="Click for the patch breakup"' : ''}>${r.map(td).join('')}</tr>`).join('')}</tbody>${foot}</table>`;
+  return `<table class="dt"><thead><tr>${t.cols.map((c, i) => `<th class="${i === 0 ? 'first' : (numCol[i] ? 'num' : 'txt')}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, ri) => `<tr data-i="${ri}"${t.click ? ' class="clk" title="Click for the day breakup"' : ''}>${r.map(td).join('')}</tr>`).join('')}</tbody>${foot}</table>`;
 }
 function csvOf(t) { const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return [t.cols.map(q).join(',')].concat(t.rows.map(r => r.map(q).join(','))).join('\n'); }
 function bindCards(root) {
   $$('.card[data-id]', root).forEach(card => {
     const c = cardById(card.dataset.id);
-    if (c && c.drill) $$('tr.clk', card).forEach(tr => tr.onclick = e => { shock(e.clientX, e.clientY); openBreakup(c.dates[+tr.dataset.i]); });
+    if (c && c.drill) $$('tr.clk', card).forEach(tr => tr.onclick = e => { shock(e.clientX, e.clientY); openBreakup(c.dates[+tr.dataset.i], c.drill); });
     $$('[data-act]', card).forEach(b => b.onclick = e => {
       const a = b.dataset.act; shock(e.clientX, e.clientY);
       if (a === 'flip') { toggleTable(card, c); haptic(8); }
@@ -1013,7 +1027,7 @@ function initChart(c, el, wide) {
     const e = ev.event || {}, x = e.clientX, y = e.clientY; if (x == null) return;
     shock(x, y, true); haptic(14);
     try { const p = ch.convertFromPixel({xAxisIndex: 0}, ev.offsetX); const i = Math.max(0, Math.min(c.labels.length - 1, Math.round(Array.isArray(p) ? p[0] : p)));
-      if (c.drill && ch.containPixel('grid', [ev.offsetX, ev.offsetY])) { openBreakup(c.dates[i]); return; }
+      if (c.drill && ch.containPixel('grid', [ev.offsetX, ev.offsetY])) { openBreakup(c.dates[i], c.drill); return; }
       const si = ch.getOption().series.findIndex(s => s.type === 'line' && s.name && s.name[0] !== '_'); if (si >= 0) { ch.dispatchAction({type: 'highlight', seriesIndex: si, dataIndex: i}); ch.dispatchAction({type: 'showTip', seriesIndex: si, dataIndex: i}); setTimeout(() => ch.dispatchAction({type: 'downplay', seriesIndex: si, dataIndex: i}), 900); } } catch (er) {}
   });
   CH.push(o); return o;
@@ -1042,48 +1056,82 @@ function openZoom(c) {
   const b = openModal(`<div class="zoomwrap"><div class="zoomhead"><h3>${esc(c.title)}</h3><p class="sub" style="margin:2px 0 0">${esc(c.headline)}</p></div><div class="zoombody"><div class="zoombox" id="zb"></div></div></div>`, 'zoom', () => { try { zo && zo.ch.dispose(); zo && zo.ro && zo.ro.disconnect(); } catch (e) {} });
   const box = $('#zb', b), n = c.labels.length; if (n * 56 > box.parentElement.clientWidth) box.style.width = n * 56 + 'px';
   let zo = null; setTimeout(() => { const ch = echarts.init(box); zo = {ch}; const s = chartSize(box); ch.setOption(lineOption(c, s.W, s.H, {})); if (window.ResizeObserver) { zo.ro = new ResizeObserver(() => { ch.resize(); ch.setOption(lineOption(c, chartSize(box).W, chartSize(box).H, {}), true); }); zo.ro.observe(box); }
-    ch.getZr().on('click', ev => { const e = ev.event || {}; if (e.clientX != null) { shock(e.clientX, e.clientY, true); haptic(14); } if (c.drill) { try { const p = zo.ch.convertFromPixel({xAxisIndex: 0}, ev.offsetX); if (zo.ch.containPixel('grid', [ev.offsetX, ev.offsetY])) openBreakup(c.dates[Math.max(0, Math.min(c.labels.length - 1, Math.round(Array.isArray(p) ? p[0] : p)))]); } catch (er) {} } }); }, 120);
+    ch.getZr().on('click', ev => { const e = ev.event || {}; if (e.clientX != null) { shock(e.clientX, e.clientY, true); haptic(14); } if (c.drill) { try { const p = zo.ch.convertFromPixel({xAxisIndex: 0}, ev.offsetX); if (zo.ch.containPixel('grid', [ev.offsetX, ev.offsetY])) openBreakup(c.dates[Math.max(0, Math.min(c.labels.length - 1, Math.round(Array.isArray(p) ? p[0] : p)))], c.drill); } catch (er) {} } }); }, 120);
 }
 
-/* ---------- day breakup: every patch of one day as a chart ---------- */
-function openBreakup(date) {
+/* ---------- day breakup, as a line chart ----------
+   kind 'patch' (Daily Holes): every patch of one day.  kind 'cmp' (Comparison / Material): site report vs physical count for one day. */
+function openBreakup(date, kind) {
   if (!M || M.empty || !date) return;
+  const cmp = kind === 'cmp';
   const dates = M.periods.map(p => p.first); let cur = Math.max(0, dates.indexOf(date)), ch = null, ro = null, hostEl = null;
-  const b = openModal(`<div class="bk"><div class="bkh"><button class="ibtn ghost sm" id="bkPrev" aria-label="Previous day" title="Previous day">${ic('back')}</button><div class="bkt"><div class="eyebrow b">Daily Holes · patch breakup</div><h2 id="bkTitle"></h2></div><button class="ibtn ghost sm" id="bkNext" aria-label="Next day" title="Next day"><span style="display:inline-flex;transform:rotate(180deg)">${ic('back')}</span></button></div><p class="sub" id="bkSub" style="margin:4px 0 0"></p><div id="bkSum"></div><div class="bkchart" id="bkc"></div><div id="bkNote"></div></div>`, 'brk', () => { try { ro && ro.disconnect(); ch && ch.dispose(); } catch (e) {} });
+  const b = openModal(`<div class="bk"><div class="bkh"><button class="ibtn ghost sm" id="bkPrev" aria-label="Previous day" title="Previous day">${ic('back')}</button><div class="bkt"><div class="eyebrow b">${cmp ? 'Site vs physical · day breakup' : 'Daily Holes · patch breakup'}</div><h2 id="bkTitle"></h2></div><button class="ibtn ghost sm" id="bkNext" aria-label="Next day" title="Next day"><span style="display:inline-flex;transform:rotate(180deg)">${ic('back')}</span></button></div><p class="sub" id="bkSub" style="margin:4px 0 0"></p><div id="bkSum"></div><div class="bkchart" id="bkc"></div><div id="bkNote"></div></div>`, 'brk', () => { try { ro && ro.disconnect(); ch && ch.dispose(); } catch (e) {} });
   hostEl = $('#bkc', b);
-  const MC = {OB: ['#6EC0FA', '#0F4C9A'], COAL: ['#8794B0', '#1F2A44']};
+  const SLATE = '#5C6F94', MCOL = {OB: [BLUE, '#5AB0F0', '#6EC0FA', '#0F4C9A'], COAL: [SLATE, '#8794B0', '#8794B0', '#1F2A44']};
   let rows = [], mats = [];
-  function paint() {
-    if (!ch || !rows.length) return;
+  const niceMax = x => { x = Math.max(x, 4); const st = x >= 8 ? Math.pow(10, Math.floor(Math.log10(x))) / 2 : 1; return Math.ceil(x / st) * st; };
+  const lineGrad = col => new echarts.graphic.LinearGradient(0, 0, 1, 0, col === ORANGE ? [{offset: 0, color: '#FFB347'}, {offset: 1, color: '#FF5A00'}] : [{offset: 0, color: '#5AB0F0'}, {offset: 1, color: '#0F4C9A'}]);
+  const areaGrad = col => new echarts.graphic.LinearGradient(0, 0, 0, 1, col === ORANGE ? [{offset: 0, color: 'rgba(255,106,0,.26)'}, {offset: 1, color: 'rgba(255,194,26,.02)'}] : [{offset: 0, color: 'rgba(27,111,200,.26)'}, {offset: 1, color: 'rgba(90,176,240,.02)'}]);
+  const keyG = (items, t, mobile) => { let x = 0; const kids = []; items.forEach(it => { kids.push({type: 'circle', shape: {cx: x + 6, cy: 10, r: 6}, style: {fill: it.col}}); kids.push({type: 'text', style: {x: x + 17, y: 3, text: it.text, fill: t.muted, font: `700 ${mobile ? 10.5 : 12}px Calibri,Carlito,sans-serif`}}); x += 17 + it.text.length * (mobile ? 6.2 : 6.9) + 18; }); return {type: 'group', left: mobile ? 40 : 54, top: 2, silent: true, children: kids}; };
+  const tipBox = (tt, extra) => `<div class="tipin"><div class="th">${tt}</div>${extra}</div>`;
+  const common = (t, mobile, top, bottom) => ({
+    animation: !reduceMotion(), textStyle: {fontFamily: 'Calibri,Carlito,"Segoe UI",sans-serif'},
+    grid: {left: 8, right: mobile ? 22 : 34, top, bottom, containLabel: true},
+    tooltip: {trigger: 'axis', confine: true, backgroundColor: t.tipbg, borderColor: t.dark ? 'rgba(120,170,235,.3)' : 'rgba(11,42,91,.14)', borderWidth: 1, padding: 0, transitionDuration: .15, extraCssText: 'border-radius:16px;box-shadow:0 26px 40px -14px rgba(11,42,91,.55);', textStyle: {color: t.ink},
+      axisPointer: {type: 'line', snap: true, lineStyle: {color: ORANGE, width: 2, shadowBlur: 14, shadowColor: 'rgba(255,106,0,.85)'}}}
+  });
+  const ser = (name, vals, col, dataFn, labFn, mobile, t, delay) => ({
+    type: 'line', name, z: 5, smooth: false, connectNulls: false, data: vals.map((v, i) => v == null ? null : dataFn(v, i)),
+    symbol: symUri(col, coreOf(col, t)), symbolSize: mobile ? 14 : 18, showSymbol: true,
+    lineStyle: {width: mobile ? 4 : 5, color: lineGrad(col), cap: 'round', join: 'round', shadowColor: col === ORANGE ? 'rgba(150,50,0,.5)' : 'rgba(8,43,99,.55)', shadowBlur: 0, shadowOffsetY: 5},
+    itemStyle: {color: col}, areaStyle: {color: areaGrad(col)}, label: labFn, emphasis: {scale: 1.7, focus: 'none'},
+    animationDuration: reduceMotion() ? 0 : 1100, animationEasing: 'cubicOut', animationDelay: i => 200 + (i || 0) * 90 + (delay || 0)
+  });
+  const gloss = vals => ({type: 'line', data: vals, symbol: 'none', silent: true, tooltip: {show: false}, z: 6, lineStyle: {width: 1.5, color: 'rgba(255,255,255,.62)'}, animation: false, emphasis: {disabled: true}});
+
+  function paintPatch() {
     const t = TC(), W = Math.max(240, hostEl.clientWidth), H = Math.max(200, hostEl.clientHeight), mobile = W < 520, n = rows.length;
     const mx = Math.max(...rows.map(r => r.holes)), tot = sum(rows.map(r => r.holes)), wide = (W - 80) / n >= 46;
     const compact = n > 9 || mobile, labels = rows.map(r => compact ? String(r.patch) : 'Patch ' + r.patch);
-    const series = mats.map(m => ({
-      type: 'bar', name: m, stack: 'day', barMaxWidth: 74, barCategoryGap: '34%',
-      data: rows.map(r => r.material === m ? {value: r.holes, itemStyle: r.holes === mx ? {borderColor: AMBER, borderWidth: 3} : {}} : null),
-      itemStyle: {borderRadius: [9, 9, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: (MC[m] || MC.OB)[0]}, {offset: 1, color: (MC[m] || MC.OB)[1]}]), shadowBlur: 14, shadowOffsetY: 8, shadowColor: 'rgba(8,43,99,.35)'},
-      label: {show: true, position: 'top', formatter: p => p.value == null ? '' : (wide ? '{v|' + fmt(p.value) + '}\n{p|' + f1(p.value / tot * 100) + '%}' : '{v|' + fmt(p.value) + '}'), rich: {v: {fontWeight: 800, fontSize: mobile ? 12 : 14, color: t.ink, lineHeight: 18, align: 'center'}, p: {fontSize: 11, color: t.muted, lineHeight: 14, align: 'center'}}},
-      animationDuration: reduceMotion() ? 0 : 900, animationEasing: 'elasticOut', animationDelay: i => i * 110
-    }));
-    ch.setOption({
-      animation: !reduceMotion(), textStyle: {fontFamily: 'Calibri,Carlito,"Segoe UI",sans-serif'},
-      aria: {enabled: true, label: {description: 'Holes in each patch on ' + D.long(dates[cur])}},
-      grid: {left: 8, right: 14, top: mats.length > 1 ? 40 : 34, bottom: compact ? 44 : 26, containLabel: true},
-      legend: mats.length > 1 ? {top: 0, left: 6, itemWidth: 12, itemHeight: 12, textStyle: {color: t.muted, fontWeight: 700, fontSize: 12}} : {show: false},
-      tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, confine: true, backgroundColor: t.tipbg, borderColor: t.dark ? 'rgba(120,170,235,.3)' : 'rgba(11,42,91,.14)', padding: 0, extraCssText: 'border-radius:16px;box-shadow:0 26px 40px -14px rgba(11,42,91,.55);', textStyle: {color: t.ink},
-        formatter: ps => { const p = ps.find(x => x.value != null); if (!p) return ''; const r = rows[p.dataIndex]; return `<div class="tipin"><div class="th">Patch ${r.patch} · ${esc(r.material)}</div><div><b>${fmt(r.holes)}</b> holes</div><div class="ts">${f1(r.holes / tot * 100)}% of the day's ${fmt(tot)} holes</div></div>`; }},
-      xAxis: {type: 'category', data: labels, name: compact ? 'Patch no.' : '', nameLocation: 'middle', nameGap: 26, nameTextStyle: {color: t.muted, fontWeight: 700}, axisLine: {lineStyle: {color: t.grid, width: 2}}, axisTick: {show: false}, axisLabel: {color: t.muted, fontWeight: 700, fontSize: mobile ? 10.5 : 12, interval: 0, hideOverlap: true, margin: 10}},
-      yAxis: {type: 'value', min: 0, max: Math.ceil(mx * 1.3 / (mx > 40 ? 10 : 1)) * (mx > 40 ? 10 : 1), splitNumber: 4, axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: t.muted, fontSize: mobile ? 10 : 11, formatter: v => fmt(v)}, splitLine: {lineStyle: {color: t.grid, type: [4, 5]}}},
-      series
-    }, true);
+    const multi = mats.length > 1, yMax = niceMax(mx * 1.32);
+    const lab = {show: true, position: 'top', distance: 12, formatter: p => '{v|' + fmt(p.value) + '}' + (wide ? '\n{p|' + f1(p.value / tot * 100) + '%}' : ''), rich: {v: {fontWeight: 800, fontSize: mobile ? 12 : 14, color: t.ink, lineHeight: 18, align: 'center', textBorderColor: t.bg, textBorderWidth: 3}, p: {fontSize: 11, color: t.muted, lineHeight: 14, align: 'center'}}};
+    const vals = rows.map(r => r.holes);
+    const s = ser('Holes', vals, BLUE, (v, i) => { const r = rows[i], mc = MCOL[r.material] || MCOL.OB, big = v === mx; return {value: v, symbol: symUri(big ? AMBER : mc[0], multi && r.material === 'COAL' ? mc[3] : t.core), symbolSize: big ? (mobile ? 20 : 26) : (mobile ? 14 : 18)}; }, lab, mobile, t);
+    const opt = common(t, mobile, multi ? 44 : 38, compact ? 46 : 28);
+    opt.aria = {enabled: true, label: {description: 'Holes in each patch on ' + D.long(dates[cur])}};
+    opt.tooltip.formatter = ps => { const p = ps.find(x => x.value != null && x.seriesName === 'Holes'); if (!p) return ''; const r = rows[p.dataIndex]; return tipBox(`Patch ${r.patch} · ${esc(r.material)}`, `<div><b>${fmt(r.holes)}</b> holes</div><div class="ts">${f1(r.holes / tot * 100)}% of the day's ${fmt(tot)} holes</div>`); };
+    opt.xAxis = {type: 'category', data: labels, boundaryGap: true, name: compact ? 'Patch no.' : '', nameLocation: 'middle', nameGap: 28, nameTextStyle: {color: t.muted, fontWeight: 700}, axisLine: {lineStyle: {color: t.grid, width: 2}}, axisTick: {show: false}, axisLabel: {color: t.muted, fontWeight: 700, fontSize: mobile ? 10.5 : 12, interval: 0, hideOverlap: true, margin: 10}};
+    opt.yAxis = {type: 'value', min: 0, max: yMax, splitNumber: 4, axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: t.muted, fontSize: mobile ? 10 : 11, formatter: v => fmt(v)}, splitLine: {lineStyle: {color: t.grid, type: [4, 5]}}};
+    opt.graphic = multi ? [keyG(mats.map(m => ({col: (MCOL[m] || MCOL.OB)[0], text: m})), t, mobile)] : [];
+    opt.series = [s, gloss(vals)];
+    ch.setOption(opt, true);
   }
-  function draw() {
-    const p = M.periods[cur], d = p.first;
-    $('#bkTitle', b).textContent = D.long(d) + ' (' + DOW[D.dow(d)] + ')';
-    $('#bkPrev', b).disabled = cur <= 0; $('#bkNext', b).disabled = cur >= dates.length - 1;
+
+  function paintCmp() {
+    const p = M.periods[cur], t = TC(), W = Math.max(240, hostEl.clientWidth), mobile = W < 520;
+    const sv = p.hasSite ? [p.ob, p.coal, p.site] : [null, null, null], ov = p.hasOwn ? [p.ownOB, p.ownCOAL, p.own] : [null, null, null];
+    const all = sv.concat(ov).filter(v => v != null), mx = Math.max(...all, 1), yMax = niceMax(mx * 1.35);
+    const mk = (si) => (v, i) => { const o = (si === 0 ? ov : sv)[i], pos = o == null || v >= o ? 'top' : 'bottom'; return {value: v, label: {show: true, position: pos, distance: 12, formatter: () => fmt(v), fontSize: mobile ? 12 : 14, fontWeight: 800, color: t.ink, textBorderColor: t.bg, textBorderWidth: 3, textBorderType: 'solid'}, symbolSize: mobile ? 14 : 18}; };
+    const series = [];
+    if (p.hasSite) series.push(ser('Site reported', sv, ORANGE, mk(1), {show: true}, mobile, t, 0));
+    if (p.hasOwn) series.push(ser('Physical counted', ov, BLUE, mk(0), {show: true}, mobile, t, 120));
+    const glossS = []; if (p.hasSite) glossS.push(gloss(sv)); if (p.hasOwn) glossS.push(gloss(ov));
+    const opt = common(t, mobile, 44, 30);
+    opt.aria = {enabled: true, label: {description: 'Site reported against physical count on ' + D.long(dates[cur])}};
+    opt.tooltip.formatter = ps => { const i = (ps.find(x => x.dataIndex != null) || {}).dataIndex; if (i == null) return ''; const nm = ['OB', 'COAL', 'Total'][i]; let h = ''; if (p.hasSite) h += `<div><span class="dot" style="background:${ORANGE}"></span>Site reported: <b>${fmt(sv[i])}</b></div>`; if (p.hasOwn) h += `<div><span class="dot" style="background:${BLUE}"></span>Physical count: <b>${fmt(ov[i])}</b></div>`; if (p.hasSite && p.hasOwn) h += `<div class="ts">Difference ${sgn(sv[i] - ov[i])}</div>`; return tipBox(nm, h); };
+    opt.xAxis = {type: 'category', data: ['OB', 'COAL', 'Total'], boundaryGap: true, axisLine: {lineStyle: {color: t.grid, width: 2}}, axisTick: {show: false}, axisLabel: {color: t.muted, fontWeight: 800, fontSize: mobile ? 11.5 : 13, interval: 0, margin: 10}};
+    opt.yAxis = {type: 'value', min: 0, max: yMax, splitNumber: 4, axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: t.muted, fontSize: mobile ? 10 : 11, formatter: v => fmt(v)}, splitLine: {lineStyle: {color: t.grid, type: [4, 5]}}};
+    opt.graphic = [keyG([p.hasSite && {col: ORANGE, text: 'Site reported'}, p.hasOwn && {col: BLUE, text: 'Physical counted'}].filter(Boolean), t, mobile)];
+    opt.series = series.concat(glossS);
+    ch.setOption(opt, true);
+  }
+  function paint() { if (!ch) return; if (cmp ? !(M.periods[cur].hasSite || M.periods[cur].hasOwn) : !rows.length) return; cmp ? paintCmp() : paintPatch(); }
+  function ensureChart() { if (!ch) { ch = echarts.init(hostEl); if (window.ResizeObserver) { let tm; ro = new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { if (ch) { ch.resize(); paint(); } }, 90); }); ro.observe(hostEl); } } ch.resize(); paint(); }
+
+  function drawPatch() {
+    const p = M.periods[cur], d = p.first, sum_ = $('#bkSum', b), note = $('#bkNote', b), sub = $('#bkSub', b);
     rows = S.own.filter(r => isSite(r) && r.date === d && r.material !== 'NIL').sort((x, y) => x.patch - y.patch);
     mats = Array.from(new Set(rows.map(r => r.material)));
-    const sum_ = $('#bkSum', b), note = $('#bkNote', b), sub = $('#bkSub', b);
     note.innerHTML = p.remark ? `<div class="note warn">⚑ ${esc(p.remark)}</div>` : '';
     if (!rows.length) {
       sub.textContent = p.hasOwn ? 'No drilling on this day.' : 'This day is not in the physical report.';
@@ -1093,10 +1141,26 @@ function openBreakup(date) {
     }
     hostEl.style.display = '';
     const tot = sum(rows.map(r => r.holes)), big = rows.reduce((a, r) => r.holes > a.holes ? r : a, rows[0]), small = rows.reduce((a, r) => r.holes < a.holes ? r : a, rows[0]);
-    sub.textContent = `${fmt(tot)} holes in ${rows.length} ${rows.length === 1 ? 'patch' : 'patches'}. Each bar is one patch; the % is its share of the day.`;
+    sub.textContent = `${fmt(tot)} holes in ${rows.length} ${rows.length === 1 ? 'patch' : 'patches'}. Each point is one patch; the % is its share of the day.`;
     sum_.innerHTML = `<div class="rep"><div><b>${fmt(tot)}</b>holes drilled</div><div><b>${rows.length}</b>${rows.length === 1 ? 'patch' : 'patches'}</div><div><b>${fmt(big.holes)}</b>largest patch (no. ${big.patch})</div>${rows.length > 1 ? `<div><b>${fmt(small.holes)}</b>smallest patch (no. ${small.patch})</div>` : ''}</div>`;
-    if (!ch) { ch = echarts.init(hostEl); if (window.ResizeObserver) { let tm; ro = new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { if (ch) { ch.resize(); paint(); } }, 90); }); ro.observe(hostEl); } }
-    ch.resize(); paint();
+    ensureChart();
+  }
+  function drawCmp() {
+    const p = M.periods[cur], sum_ = $('#bkSum', b), note = $('#bkNote', b), sub = $('#bkSub', b);
+    note.innerHTML = p.remark ? `<div class="note warn">⚑ ${esc(p.remark)}</div>` : '';
+    if (!p.hasSite && !p.hasOwn) { sub.textContent = 'Neither report covers this day.'; sum_.innerHTML = ''; hostEl.style.display = 'none'; if (ch) ch.clear(); return; }
+    hostEl.style.display = '';
+    const both = p.hasSite && p.hasOwn, d = both ? p.site - p.own : null;
+    sub.textContent = both ? `Site reported ${fmt(p.site)} holes and AMPL counted ${fmt(p.own)}: ${d === 0 ? 'both equal' : d > 0 ? 'site higher by ' + fmt(d) : 'physical higher by ' + fmt(-d)}. OB, COAL and the total are shown separately.` : p.hasSite ? 'Only the site report covers this day, so there is nothing to compare.' : 'Only the physical report covers this day, so there is nothing to compare.';
+    const col = d == null ? '' : d > 0 ? ' style="color:#D45A00"' : d < 0 ? ' style="color:#0F4C9A"' : '';
+    sum_.innerHTML = `<div class="rep r3"><div><b>${p.hasSite ? fmt(p.site) : '–'}</b>site reported</div><div><b>${p.hasOwn ? fmt(p.own) : '–'}</b>physical counted</div><div><b${col}>${d == null ? '–' : sgn(d)}</b>difference</div></div>`;
+    ensureChart();
+  }
+  function draw() {
+    const d = dates[cur];
+    $('#bkTitle', b).textContent = D.long(d) + ' (' + DOW[D.dow(d)] + ')';
+    $('#bkPrev', b).disabled = cur <= 0; $('#bkNext', b).disabled = cur >= dates.length - 1;
+    cmp ? drawCmp() : drawPatch();
   }
   const step = k => { const n = cur + k; if (n < 0 || n >= dates.length) return; cur = n; haptic(8); draw(); };
   $('#bkPrev', b).onclick = () => step(-1); $('#bkNext', b).onclick = () => step(1);
